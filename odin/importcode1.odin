@@ -11,8 +11,8 @@ main :: proc() {
     fmt.println(result)
 }
 /src
-importcode1 - main.odin
+/src/importcode1.odin main.odin
 /utils is inside /src
-importcode2.odin - types
-importcode3.odin - functions
+/utils/importcode2.odin types
+/utils/importcode3.odin functions
 
