@@ -74,6 +74,7 @@ lexer_skip_whitespace :: proc(lexer: ^Lexer) {
 	}
 }
 
+
 check_keyword_or_ident :: proc(text: string) -> TokenType {
 	if strings.equal_fold(text, "CREATE")  do return .CREATE
 	if strings.equal_fold(text, "TABLE")   do return .TABLE
@@ -83,6 +84,29 @@ check_keyword_or_ident :: proc(text: string) -> TokenType {
 	if strings.equal_fold(text, "KEY")     do return .KEY
 	return .IDENTIFIER
 }
+
+check_keyword_or_ident2 :: proc(lexeme: string) -> Token_Kind {
+    // Quick bailout: no keyword is longer than your longest keyword
+    if len(lexeme) > 16 do return .Ident
+
+    buf: [16]u8
+    for i in 0 ..< len(lexeme) {
+        c := lexeme[i]
+        if c >= 'A' && c <= 'Z' {
+            c += 'a' - 'A'
+        }
+        buf[i] = c
+    }
+
+    switch string(buf[:len(lexeme)]) {
+    case "select": return .Select
+    case "from":   return .From
+    case "where":  return .Where
+    // ...
+    }
+    return .Ident
+}
+
 
 lexer_next_token :: proc(lexer: ^Lexer) -> Token {
 	lexer_skip_whitespace(lexer)
