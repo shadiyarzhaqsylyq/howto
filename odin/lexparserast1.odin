@@ -85,9 +85,9 @@ check_keyword_or_ident :: proc(text: string) -> TokenType {
 	return .IDENTIFIER
 }
 
-check_keyword_or_ident2 :: proc(lexeme: string) -> Token_Kind {
+check_keyword_or_ident2 :: proc(lexeme: string) -> TokenType {
     // Quick bailout: no keyword is longer than your longest keyword
-    if len(lexeme) > 16 do return .Ident
+    if len(lexeme) > 16 do return .IDENTIFIER
 
     buf: [16]u8
     for i in 0 ..< len(lexeme) {
@@ -99,12 +99,12 @@ check_keyword_or_ident2 :: proc(lexeme: string) -> Token_Kind {
     }
 
     switch string(buf[:len(lexeme)]) {
-    case "select": return .Select
-    case "from":   return .From
-    case "where":  return .Where
+    case "select": return .SELECT
+    case "from":   return .FROM
+    case "where":  return .WHERE
     // ...
     }
-    return .Ident
+    return .IDENTIFIER
 }
 
 
