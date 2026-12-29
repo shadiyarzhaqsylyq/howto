@@ -266,18 +266,14 @@ parse_create_table :: proc(parser: ^Parser, allocator := context.allocator) -> (
 	// Pre-allocate typical column capacity to avoid dynamic array resizes
 	stmt.columns = make([dynamic]ColumnDef, 0, 8, allocator)
 
-	for parser.current.type != .RPAREN && parser.current.type != .EOF {
+	for {
 		col, col_ok := parse_column_def(parser)
 		if !col_ok {
 			delete(stmt.columns)
 			return {}, false
 		}
-
 		append(&stmt.columns, col)
-
-		if !parser_match(parser, .COMMA) {
-			break
-		}
+		if !parser_match(parser, .COMMA) do break
 	}
 
 	if !parser_expect(parser, .RPAREN, "Expected ')' after column list") {
@@ -285,7 +281,12 @@ parse_create_table :: proc(parser: ^Parser, allocator := context.allocator) -> (
 		return {}, false
 	}
 
+
 	parser_match(parser, .SEMICOLON)
+	if !parser_expect(parser, .EOF, "Unexpected input after statement") {
+		delete(stmt.columns)
+		return {}, false
+	}
 	return stmt, true
 }
 
